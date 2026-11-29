@@ -113,7 +113,7 @@ function render(t) {
   const r = .7*Math.sin(t*1.3);
   const dy = -6*Math.sin(t*2.2);
   $('pip').style.transform = `translateY(${dy}px) rotate(${r}deg) scale(${z})`;
-  $('flash').style.opacity = 1 - ease(t/.7);
+  $('flash').style.opacity = 0;
 
   // feathers drift down with side-to-side sway
   for (const f of F) {
@@ -121,7 +121,7 @@ function render(t) {
     const x = f.x + f.amp*Math.sin(t*f.freq*2 + f.ph);
     const rot = f.rot + 28*Math.sin(t*f.freq*2 + f.ph + 1);
     f.u.setAttribute("transform", `translate(${x},${y}) rotate(${rot}) scale(${f.sc})`);
-    f.u.setAttribute("opacity", f.op * ease(t/1.2));
+    f.u.setAttribute("opacity", f.op);
   }
   // twinkles
   for (const p of SP) {
@@ -131,9 +131,9 @@ function render(t) {
   }
 
   // hook (0.4 – 3.4)
-  const hin = back(seg(t,.4,1.0)), hout = ease(seg(t,3.2,3.6));
+  const hin = 1 + .04*Math.sin(t*5), hout = ease(seg(t,3.2,3.6));
   $('hook').style.transform = `translateX(-50%) translateY(${-40*hout}px) scale(${.6 + .4*hin - .15*hout})`;
-  $('hook').style.opacity = clamp(seg(t,.4,.7)) * (1 - hout);
+  $('hook').style.opacity = 1 - hout;
 
   // card + message (3.7+)
   const cin = ease(seg(t,3.7,4.3));
