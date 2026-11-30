@@ -2,6 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
 @font-face{font-family:Play;src:url(fonts/playfair-display-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Brand;src:url(fonts/kaushan-script-latin-400-normal.woff2)}
 @font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#f6efe6}
@@ -30,6 +31,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#f6efe6}
 #endUses{top:1370px;font:700 40px Inter;color:#4a3a28}
 #endUses .em{font:38px "Noto Color Emoji"}
 #endCta{top:1450px}
+.brand{font:46px Brand;color:#fff;white-space:nowrap;text-shadow:0 0 2px rgba(60,35,5,.9),0 3px 8px rgba(0,0,0,.45)}
+#brandBar{top:1540px;opacity:.88}
+#brandEnd{top:1080px;color:#2a1c0c;text-shadow:none;font-size:52px}
 </style></head>
 <body>
   <div id="vid" class="layer"><img id="vimg"></div>
@@ -46,6 +50,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#f6efe6}
   <div id="endSub" class="abs center">INSTANT DIGITAL DOWNLOAD</div>
   <div id="endUses" class="abs center"><span class="em">👕</span> Shirt &nbsp;•&nbsp; <span class="em">🥤</span> Tumbler &nbsp;•&nbsp; <span class="em">📓</span> Journal cover</div>
   <div id="endCta" class="abs pill">Link in description <span class="em">🖤</span></div>
+  <div id="brandBar" class="abs center brand">Digital Dream Gal Haven</div>
+  <div id="brandEnd" class="abs center brand">Digital Dream Gal Haven</div>
   <div id="flash" class="layer"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -108,6 +114,8 @@ async function render(t) {
   $('endTitle').style.backgroundPosition = `${(t*25) % 300}% 0`;
   if (t >= E0) { show('endTitle', t, E0 + .3); show('endSub', t, E0 + .7); show('endUses', t, E0 + 1.0); pill('endCta', t, E0 + 1.4, 99); }
   else for (const id of ['endTitle','endSub','endUses','endCta']) $(id).style.opacity = 0;
+  $('brandBar').style.opacity = t >= E0 ? 0 : .88;
+  if (t >= E0) show('brandEnd', t, E0 + .2); else $('brandEnd').style.opacity = 0;
   let fl = 0;
   for (const c of [V0, V1, 16, 19, 22, E0]) if (t >= c && t < c + .18) fl = .5 * (1 - (t - c) / .18);
   $('flash').style.opacity = fl;

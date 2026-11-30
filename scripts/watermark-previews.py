@@ -1,6 +1,7 @@
 """Make watermarked, low-res preview images of tumbler designs.
 
-Usage: python3 scripts/watermark-previews.py <script.ttf> <bold.ttf>
+Usage: python3 scripts/watermark-previews.py <script.ttf> <bold.ttf> [slug ...]
+(no slugs = every design)
 Writes assets/products/<slug>/<slug>-preview-watermarked.jpg for each design.
 The clean print files are never modified.
 """
@@ -21,7 +22,7 @@ def watermark(src, dst):
     diag = int(math.hypot(w, h)) + 200
     layer = Image.new("RGBA", (diag, diag), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    step_x, step_y = 430, 120
+    step_x, step_y = 600, 130
     for row, y in enumerate(range(0, diag, step_y)):
         offset = (row % 2) * step_x // 2
         for x in range(-step_x, diag, step_x):
@@ -47,7 +48,10 @@ def watermark(src, dst):
     out.convert("RGB").save(dst, quality=82)
     return out.size
 
+ONLY = set(sys.argv[3:])
 for src in sorted(glob.glob("assets/products/*/*-20oz-tumbler-2790x2460.png")):
     slug = os.path.basename(os.path.dirname(src))
+    if ONLY and slug not in ONLY:
+        continue
     dst = os.path.join(os.path.dirname(src), f"{slug}-preview-watermarked.jpg")
     print(slug, watermark(src, dst))
