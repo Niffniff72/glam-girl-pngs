@@ -7,10 +7,34 @@
 import { safeEqual, verifySignature } from '../../lib/crypto.js';
 import { processWebhook } from '../../lib/engine.js';
 import { env } from '../../lib/env.js';
-import { log } from '../../lib/log.js';
+import { subscribeAccount } from '../../lib/instagram.js';
+import { log, redact } from '../../lib/log.js';
 
 export async function GET(request) {
   const params = new URL(request.url).searchParams;
+
+  // One-tap setup: /api/instagram/webhook?connect=<your IG_VERIFY_TOKEN>
+  // subscribes your Instagram account so Meta starts sending comments here.
+  if (params.has('connect')) {
+    if (!safeEqual(params.get('connect') ?? '', env('IG_VERIFY_TOKEN'))) {
+      return new Response('Forbidden', { status: 403 });
+    }
+    try {
+      await subscribeAccount();
+      log.info('webhook.account_subscribed');
+      return new Response('Connected! Your Instagram account will now send comments and DMs to your engine. 🩷', {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    } catch (err) {
+      log.error('webhook.account_subscribe_failed', err);
+      return new Response(`Not connected yet. Meta said: ${redact(err.message)}`, {
+        status: 502,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    }
+  }
+
   const mode = params.get('hub.mode');
   const token = params.get('hub.verify_token') ?? '';
   const challenge = params.get('hub.challenge') ?? '';
