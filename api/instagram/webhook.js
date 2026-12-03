@@ -20,9 +20,10 @@ export async function GET(request) {
       return new Response('Forbidden', { status: 403 });
     }
     try {
-      await subscribeAccount();
-      log.info('webhook.account_subscribed');
-      return new Response('Connected! Your Instagram account will now send comments and DMs to your engine. 🩷', {
+      const result = await subscribeAccount();
+      log.info('webhook.account_subscribed', { via: result.via, page: result.pageName });
+      const pageNote = result.pageName ? ` (Facebook Page "${result.pageName}" connected too)` : '';
+      return new Response(`Connected! Your Instagram account will now send comments and DMs to your engine${pageNote}. 🩷`, {
         status: 200,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       });
