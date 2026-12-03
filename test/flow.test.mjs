@@ -1,4 +1,4 @@
-// End-to-end flow test against a real Postgres, with Instagram + Kit mocked.
+// End-to-end flow test against a real Postgres, with Instagram + Brevo mocked.
 // Runs only when TEST_DATABASE_URL is set:
 //   TEST_DATABASE_URL=postgres://localhost/dmtest npm test
 
@@ -13,10 +13,10 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
   const ACCOUNT = '17840000000000001';
   const calls = [];
   const following = new Map();
-  let kitShouldFail = false;
+  let brevoShouldFail = false;
   let mod, pool;
 
-  // ---- Mock Instagram + Kit ------------------------------------------------
+  // ---- Mock Instagram + Brevo ------------------------------------------------
   const realFetch = globalThis.fetch;
   function mockFetch(input, init = {}) {
     const url = new URL(String(input));
@@ -34,11 +34,9 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
       if (p.endsWith('/replies')) return json({ id: 'reply1' });
       if (method === 'GET') return json({ username: 'someone', is_user_follow_business: following.get(p) ?? false });
     }
-    if (url.host === 'api.kit.com') {
-      if (kitShouldFail) return json({ errors: ['boom'] }, 500);
-      if (url.pathname === '/v4/tags' && method === 'GET') return json({ tags: [], pagination: { has_next_page: false } });
-      if (url.pathname === '/v4/tags' && method === 'POST') return json({ tag: { id: 4242, name: body.name } }, 201);
-      return json({ subscriber: { id: 1 } }, 201);
+    if (url.host === 'api.brevo.com') {
+      if (brevoShouldFail) return json({ code: 'boom', message: 'boom' }, 500);
+      return json({ id: 1 }, 201);
     }
     return json({ error: { message: 'unmocked ' + url } }, 500);
   }
@@ -75,7 +73,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
       IG_APP_SECRET: 'test-app-secret-abc',
       IG_ACCESS_TOKEN: 'IGAAseedTOKEN123',
       IG_VERIFY_TOKEN: 'verify-me-please',
-      KIT_API_KEY: 'kit-key-xyz-123',
+      BREVO_API_KEY: 'brevo-key-xyz-123',
       CRON_SECRET: 'cron-secret-789',
     });
     globalThis.fetch = mockFetch;
@@ -110,7 +108,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     assert.equal(calls.length, 0);
   });
 
-  test('full GLAM flow: comment → button → follow gate → email → Kit → tracked link → click', async () => {
+  test('full GLAM flow: comment → button → follow gate → email → Brevo → tracked link → click', async () => {
     const U = 'igsid-100';
 
     // 1. Comment
@@ -149,17 +147,17 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     assert.match(dms()[0].body.message.text, /drop your best email/);
     assert.equal((await lead(U, 'GLAM')).status, 'awaiting_email');
 
-    // 6. Garbage → retry prompt; then real email → Kit subscribe + tag + link
+    // 6. Garbage → retry prompt; then real email → Brevo list + link
     calls.length = 0;
     await post(text(U, 'hiii'));
     assert.match(dms()[0].body.message.text, /doesn't look quite right/);
 
     calls.length = 0;
     await post(text(U, 'sure it is Jane.Doe@Gmail.com thanks!'));
-    const kitCalls = calls.filter((c) => c.host === 'api.kit.com');
-    assert.deepEqual(kitCalls.find((c) => c.path === '/v4/subscribers').body, { email_address: 'jane.doe@gmail.com' });
-    assert.ok(kitCalls.some((c) => c.path === '/v4/tags' && c.method === 'POST' && c.body.name === 'IG - GLAM freebie'));
-    assert.ok(kitCalls.some((c) => c.path === '/v4/tags/4242/subscribers'));
+    const brevoCalls = calls.filter((c) => c.host === 'api.brevo.com');
+    assert.equal(brevoCalls.length, 1);
+    assert.equal(brevoCalls[0].path, '/v3/contacts');
+    assert.deepEqual(brevoCalls[0].body, { email: 'jane.doe@gmail.com', updateEnabled: true, listIds: [2] });
     const btn = dms()[0].body.message.attachment.payload.buttons[0];
     assert.equal(btn.type, 'web_url');
     assert.match(btn.url, /^https:\/\/glam\.test\/go\/[A-Za-z0-9]{7}$/);
@@ -196,16 +194,16 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     assert.equal((await lead(U, 'TUMBLER')).target_url, 'https://payhip.com/b/3DSvO');
   });
 
-  test('Kit failure still delivers the link and flags the lead', async () => {
+  test('Brevo failure still delivers the link and flags the lead', async () => {
     const U = 'igsid-300';
     following.set(U, true);
     await post(commentEvent('c20', U, 'glam'));
     const payload = dms()[0].body.message.attachment.payload.buttons[0].payload;
     await post(tap(U, payload));
-    kitShouldFail = true;
+    brevoShouldFail = true;
     calls.length = 0;
     await post(text(U, 'me@example.com'));
-    kitShouldFail = false;
+    brevoShouldFail = false;
     assert.equal(dms().length, 1);
     const l = await lead(U, 'GLAM');
     assert.equal(l.status, 'delivered');

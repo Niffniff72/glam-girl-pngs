@@ -13,20 +13,20 @@ Someone comments "GLAM"
 
 They tap [Send me the link]
   ├─ Not following you?  → "Hit follow on @you…" [I followed]   (re-checked on every tap)
-  ├─ Freebie needs email? → "Drop your best email…" → added to Kit + tagged
+  ├─ Freebie needs email? → "Drop your best email…" → added to your Brevo list
   └─ Link DM with a button → https://yoursite.com/go/AbC12xy  → click counted → redirect
 ```
 
 - **No double DMs.** Each person can only get each keyword's flow once (`UNIQUE(ig_user_id, keyword)`), and each DM step is logged and never sent twice. Meta's webhook retries are de-duplicated by comment ID and message ID.
 - **Keywords also work in DMs.** If someone types `GLAM` straight into your DMs, they get the same flow.
-- **If Kit is down**, they still get the link. The email is saved in the database with `kit_status = 'error'` so you can add it to Kit later.
+- **If Brevo is down**, they still get the link. The email is saved in the database with `kit_status = 'error'` so you can add it to Brevo later.
 - **If Instagram won't report follow status**, the person is let through instead of getting stuck.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `lib/keywords.js` | **Edit this one.** Keywords, links, email yes/no, Kit tags, all the DM copy |
+| `lib/keywords.js` | **Edit this one.** Keywords, links, email yes/no, Brevo list IDs, all the DM copy |
 | `api/instagram/webhook.js` | Webhook. GET handles the `hub.challenge` handshake; POST checks `X-Hub-Signature-256` |
 | `api/go.js` | Short-link redirect + click tracking (`/go/<code>`) |
 | `api/cron/refresh-token.js` | Weekly token refresh for Vercel (Mondays, scheduled in `vercel.json`) |
@@ -66,9 +66,11 @@ DATABASE_URL="<pooled connection string>" npm install && npm run db:migrate
 5. In the **Instagram app** on your phone, go to Settings → Messages and story replies → Message controls → **Connected tools** → turn on **Allow access to messages**.
 6. **Development mode only works for accounts that have a role on the app.** Comment from a tester account to try it out. For the public, submit App Review for Advanced Access on the three permissions above and switch the app to **Live**.
 
-### 4. Kit
+### 4. Brevo
 
-Go to Kit → Settings → Developer → **API keys (v4)** → create a key and put it in `KIT_API_KEY`. Tags listed in `kitTag` are created automatically the first time they're used.
+In Brevo, open the profile menu (top right) → **SMTP & API** → **API keys** tab → **Generate a new API key**. Copy it right away (Brevo only shows it once) and put it in `BREVO_API_KEY`.
+
+Each keyword's `brevoListId` in `lib/keywords.js` says which Brevo list the email goes into. Find list IDs under Brevo → Contacts → Lists (the number next to each list). `2` is "Your first list". If someone is already in Brevo, they're just added to the list, not duplicated.
 
 ### 5. Environment variables
 
@@ -91,5 +93,5 @@ Notes: Meta only refreshes tokens at least 24 hours old, so the first Monday aft
 ```
 npm install
 npm test                                      # unit tests
-TEST_DATABASE_URL=postgres://... npm test     # + full end-to-end flow (mocked Instagram/Kit)
+TEST_DATABASE_URL=postgres://... npm test     # + full end-to-end flow (mocked Instagram/Brevo)
 ```

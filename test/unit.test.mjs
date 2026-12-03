@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
 
 process.env.IG_APP_SECRET = 'unit-test-app-secret-123';
-process.env.KIT_API_KEY = 'unit-test-kit-key-456';
+process.env.BREVO_API_KEY = 'unit-test-brevo-key-456';
 
 const { verifySignature, encryptToken, decryptToken, shortCode } = await import('../lib/crypto.js');
 const { matchKeyword, fill } = await import('../lib/keywords.js');
@@ -48,9 +48,9 @@ test('short codes look right', () => {
 test('logger redacts env secrets, registered tokens, and access_token params', () => {
   registerSecret('IGAAruntimeToken999');
   const out = redact(
-    'key=unit-test-kit-key-456 tok=IGAAruntimeToken999 url=https://x/?access_token=abc123&y=1 s=unit-test-app-secret-123',
+    'key=unit-test-brevo-key-456 tok=IGAAruntimeToken999 url=https://x/?access_token=abc123&y=1 s=unit-test-app-secret-123',
   );
-  assert.ok(!out.includes('unit-test-kit-key-456'));
+  assert.ok(!out.includes('unit-test-brevo-key-456'));
   assert.ok(!out.includes('IGAAruntimeToken999'));
   assert.ok(!out.includes('abc123'));
   assert.ok(!out.includes('unit-test-app-secret-123'));

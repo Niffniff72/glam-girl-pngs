@@ -24,7 +24,7 @@ docs/instagram-dm-engine.md       Setup guide for the DM engine
 
 ## Instagram comment-to-DM engine
 
-Comment a keyword → private-reply DM with a button → follow check → (optional) email capture into Kit → tracked short link. Built on the Instagram API with Instagram Login. Edit keywords and DM copy in `lib/keywords.js`. Full setup steps are in **`docs/instagram-dm-engine.md`**.
+Comment a keyword → private-reply DM with a button → follow check → (optional) email capture into Brevo → tracked short link. Built on the Instagram API with Instagram Login. Edit keywords and DM copy in `lib/keywords.js`. Full setup steps are in **`docs/instagram-dm-engine.md`**.
 
 ## Before you launch — things to plug in
 
