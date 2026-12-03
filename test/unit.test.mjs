@@ -55,3 +55,28 @@ test('logger redacts env secrets, registered tokens, and access_token params', (
   assert.ok(!out.includes('abc123'));
   assert.ok(!out.includes('unit-test-app-secret-123'));
 });
+
+test('connect: subscribes the account only with the verify token', async () => {
+  process.env.IG_VERIFY_TOKEN = 'verify-unit-123';
+  process.env.IG_ACCESS_TOKEN = 'IGAAunitTOKEN12345';
+  process.env.IG_USER_ID = '1784000';
+  process.env.IG_USERNAME = 'me';
+  const calls = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => {
+    calls.push({ url: String(u), method: init.method ?? 'GET' });
+    return new Response(JSON.stringify({ success: true, data: [] }), { status: 200 });
+  };
+  try {
+    const { GET } = await import('../api/instagram/webhook.js');
+    const bad = await GET(new Request('https://s/api/instagram/webhook?connect=nope'));
+    assert.equal(bad.status, 403);
+    assert.equal(calls.length, 0);
+    const ok = await GET(new Request('https://s/api/instagram/webhook?connect=verify-unit-123'));
+    assert.equal(ok.status, 200);
+    const post = calls.find((c) => c.method === 'POST');
+    assert.match(post.url, /graph\.instagram\.com\/v[\d.]+\/1784000\/subscribed_apps\?subscribed_fields=comments%2Cmessages%2Cmessaging_postbacks/);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
