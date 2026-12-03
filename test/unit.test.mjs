@@ -80,3 +80,39 @@ test('connect: subscribes the account only with the verify token', async () => {
     globalThis.fetch = real;
   }
 });
+
+test('connect (Facebook Login token): also subscribes the linked Facebook Page with its Page token', async () => {
+  process.env.IG_VERIFY_TOKEN = 'verify-unit-123';
+  process.env.IG_ACCESS_TOKEN = 'EAAunitUSERTOKEN777';
+  process.env.IG_USER_ID = '1784000';
+  process.env.IG_USERNAME = 'me';
+  const { _resetAccountCache } = await import('../lib/instagram.js');
+  const { _resetTokenCache } = await import('../lib/token.js');
+  _resetAccountCache();
+  _resetTokenCache();
+  const calls = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => {
+    const url = String(u);
+    calls.push({ url, method: init.method ?? 'GET', auth: init.headers?.Authorization });
+    if (url.includes('/me/accounts')) {
+      return new Response(JSON.stringify({ data: [
+        { id: '111', name: 'Other Page', access_token: 'PAGEOTHER', instagram_business_account: { id: '999' } },
+        { id: '222', name: 'Glam Page', access_token: 'PAGETOKEN222', instagram_business_account: { id: '1784000' } },
+      ] }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ success: true }), { status: 200 });
+  };
+  try {
+    const { GET } = await import('../api/instagram/webhook.js');
+    const ok = await GET(new Request('https://s/api/instagram/webhook?connect=verify-unit-123'));
+    assert.equal(ok.status, 200);
+    assert.match(await ok.text(), /Glam Page/);
+    const pagePost = calls.find((c) => c.method === 'POST' && c.url.includes('/222/subscribed_apps'));
+    assert.ok(pagePost, 'page subscription POST made');
+    assert.match(pagePost.url, /graph\.facebook\.com/);
+    assert.equal(pagePost.auth, 'Bearer PAGETOKEN222');
+  } finally {
+    globalThis.fetch = real;
+  }
+});
