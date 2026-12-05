@@ -1,0 +1,7 @@
+<!doctype html><html><head><link rel=stylesheet href=bubble.css>
+<style>html,body{margin:0;background:transparent}#w{display:inline-block;font-size:300px;padding:40px}#w.stack{text-align:center}#w.stack>span{display:block}</style></head><body>
+<div id=w></div><script src=bubble.js></script><script>
+function make(word,cls,seed){w.className='';w.innerHTML='<span></span>';bubble(w.firstChild,word,cls,seed)}
+function stack(){w.className='stack';w.innerHTML='<span><span id=a></span></span><span><span id=b></span></span><span><span id=c></span></span>';
+ bubble(a,'RESTORED','pink',3);bubble(b,'CHOSEN','teal',11);bubble(c,'COVERED','goldw',5)}
+</script></body></html>
