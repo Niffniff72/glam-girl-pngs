@@ -33,6 +33,7 @@ She's RESTORED. She's CHOSEN. She's COVERED. A glam Black queen with a gold-word
 • 2790 x 2460 pixels at 300 DPI
 • Sized for 20oz skinny straight tumblers
 • Seamless edges, so no line where the wrap meets
+• BONUS: print-ready PDF sized for letter paper, with trim marks (not mirrored, so turn on mirror when you print)
 
 💻 INSTANT DOWNLOAD
 This is a digital product. No physical item will be shipped. Download your file right after purchase.
