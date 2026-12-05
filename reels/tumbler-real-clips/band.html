@@ -13,4 +13,6 @@ html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hi
 </style></head><body><div id=band></div><div id=line></div>
 <div id=t><div class=a id=A></div><div class=b id=B></div></div>
 <div class=s style="left:60px;top:1312px">✦</div><div class=s style="right:60px;top:1312px;font-size:38px">✧</div>
-<script>const q=new URLSearchParams(location.search);A.textContent=q.get('a')||'';B.textContent=q.get('b')||'';document.fonts.ready.then(()=>document.title='ready')</script></body></html>
+<style>.top #band{top:0;bottom:auto;height:640px;background:linear-gradient(0deg,rgba(90,15,51,0) 0%,rgba(90,15,51,.75) 45%,rgba(58,8,34,.92) 100%)}
+.top #line{top:auto;display:none}.top #t{top:150px}.top .s{display:none}</style>
+<script>const q=new URLSearchParams(location.search);if(q.get('pos')==='top')document.body.classList.add('top');A.textContent=q.get('a')||'';B.textContent=q.get('b')||'';document.fonts.ready.then(()=>document.title='ready')</script></body></html>
