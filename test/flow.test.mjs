@@ -249,7 +249,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
 
     let res = await sync();
     assert.equal(res.status, 200);
-    assert.match(await res.text(), /Found 2 DMTEST comment/);
+    assert.match(await res.text(), /Found 2 test comment/);
     assert.deepEqual(dms().filter((d) => !d.url.includes('x')).map((d) => d.body.recipient).at(-1), { comment_id: 's1' });
     assert.ok(!calls.some((c) => c.path.endsWith('/taken/replies')), 'no public reply when the DM failed');
     assert.ok(calls.some((c) => c.path.endsWith('/s1/replies')));
@@ -276,6 +276,29 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     calls.length = 0;
     await sync();
     assert.equal(dms().length, 0);
+  });
+
+  test('GLAMDEMO: first DM already has the link, and a new comment starts over', async () => {
+    const U = 'igsid-950';
+    const now = new Date().toISOString();
+    syncMessages = [];
+    syncComments = [{ id: 'd1', text: 'GLAMDEMO', timestamp: now, from: { id: U, username: 'tester' } }];
+    const sync = () => mod.webhook.GET(new Request('https://s/api/instagram/webhook?sync=verify-me-please'));
+    calls.length = 0;
+    await sync();
+    assert.equal(dms().length, 1);
+    assert.deepEqual(dms()[0].body.recipient, { comment_id: 'd1' });
+    assert.match(dms()[0].body.message.attachment.payload.buttons[0].url, /\/go\//);
+    assert.equal((await lead(U, 'GLAMDEMO')).status, 'delivered');
+    assert.ok(calls.some((c) => c.path.endsWith('/d1/replies')));
+
+    calls.length = 0;
+    await sync(); // same comment again → nothing
+    assert.equal(dms().length, 0);
+
+    syncComments.push({ id: 'd2', text: 'glamdemo', timestamp: now, from: { id: U, username: 'tester' } });
+    await sync(); // retake → fresh DM
+    assert.deepEqual(dms().map((d) => d.body.recipient), [{ comment_id: 'd2' }]);
   });
 
   test('Unified-login system-user token: uses graph.facebook.com + IG_USER_ID, cron skips refresh', async () => {

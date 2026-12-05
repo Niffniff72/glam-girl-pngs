@@ -48,7 +48,7 @@ export async function GET(request) {
     try {
       const r = await syncRecent();
       const dmNote = r.messagesError ? ` (couldn't read DMs: ${redact(r.messagesError)})` : '';
-      return text(`Checked! 🩷 Found ${r.comments} DMTEST comment(s) and ${r.messages} recent DM(s)${dmNote}. Anything new was answered.`);
+      return text(`Checked! 🩷 Found ${r.comments} test comment(s) and ${r.messages} recent DM(s)${dmNote}. Anything new was answered.`);
     } catch (err) {
       log.error('sync.failed', err);
       return text(`Couldn't check right now. Meta said: ${redact(err.message)}`, 502);
