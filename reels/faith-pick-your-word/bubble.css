@@ -1,0 +1,21 @@
+@font-face{font-family:Chewy;src:url(fonts/chewy-latin-400-normal.woff2)}
+.bw{display:inline-block;position:relative;font-family:Chewy;line-height:1.05;white-space:nowrap;padding:.1em .12em .2em}
+.bw .row{position:absolute;left:.12em;top:.1em;display:flex}
+.bw .row.flow{position:relative;left:0;top:0}
+.bw .L{position:relative;display:inline-block;margin:0 -.005em}
+.bw .sh .L{color:#111;-webkit-text-stroke:.22em #111}
+.bw .sh{transform:translate(.07em,.08em)}
+.bw .ol .L{color:#111;-webkit-text-stroke:.17em #111}
+.bw .rim .L{color:var(--rim);-webkit-text-stroke:.09em var(--rim)}
+.bw .gold .L{color:#e3a832;-webkit-text-stroke:.03em #e3a832}
+.bw .gold{transform:translateY(.05em)}
+.bw .fill .L{background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 45%,var(--c3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bw .gl .L{background:linear-gradient(178deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.4) 20%,rgba(255,255,255,0) 38%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bw .shine{position:absolute;width:.1em;height:.19em;border-radius:50%;background:rgba(255,255,255,.95);left:.1em;top:.22em;transform:rotate(25deg)}
+.bw .shine2{position:absolute;width:.045em;height:.045em;border-radius:50%;background:#fff;left:.12em;top:.47em}
+.bw .drip{position:absolute;width:.085em;border-radius:0 0 .05em .05em;background:linear-gradient(90deg,#b97a14,#ffd970 40%,#fff3c4 55%,#d9981f);box-shadow:0 0 0 .02em #111}
+.bw .drip:after{content:"";position:absolute;left:50%;bottom:-.06em;width:.13em;height:.13em;margin-left:-.065em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6 0 15%,#ffd25a 40%,#c4851a 100%);box-shadow:0 0 0 .02em #111}
+.bw .dot{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6 0 15%,#ffd25a 45%,#c4851a 100%);box-shadow:0 0 0 .015em #111}
+.pink{--c1:#ffa6d1;--c2:#ff4fa6;--c3:#e01f7e;--rim:#22c4c0}
+.teal{--c1:#9af5ec;--c2:#20c9c2;--c3:#0e9a9a;--rim:#ff4fa6}
+.goldw{--c1:#fff2c2;--c2:#f3c14e;--c3:#c98a1c;--rim:#ff4fa6}
