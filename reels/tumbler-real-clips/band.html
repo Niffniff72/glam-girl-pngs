@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:Mont;src:url(../faith-pick-your-word/fonts/montserrat-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Vibes;src:url(../faith-pick-your-word/fonts/great-vibes-latin-400-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#band{position:absolute;left:0;right:0;top:1300px;bottom:0;
+  background:linear-gradient(180deg,rgba(224,40,127,0) 0%,rgba(224,40,127,.92) 9%,#b81a68 40%,#5a0f33 100%)}
+#line{position:absolute;left:0;right:0;top:1362px;height:5px;background:linear-gradient(90deg,transparent,#f3cf7f 20%,#fff3c4 50%,#f3cf7f 80%,transparent)}
+#t{position:absolute;left:0;right:0;top:1395px;text-align:center}
+.a{font:900 58px/1.15 Mont;color:#fff;text-shadow:0 4px 0 #5a0f33,0 8px 20px rgba(40,0,20,.6)}
+.b{font:112px/1.1 Vibes;background:linear-gradient(110deg,#c9853d,#ffe9bf 25%,#f3c14e 50%,#fff3c4 65%,#d8963f);-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #5a0f33)}
+.s{position:absolute;font:50px "DejaVu Sans";color:#fff4d6;text-shadow:0 0 14px #f2c675}
+</style></head><body><div id=band></div><div id=line></div>
+<div id=t><div class=a id=A></div><div class=b id=B></div></div>
+<div class=s style="left:60px;top:1312px">✦</div><div class=s style="right:60px;top:1312px;font-size:38px">✧</div>
+<script>const q=new URLSearchParams(location.search);A.textContent=q.get('a')||'';B.textContent=q.get('b')||'';document.fonts.ready.then(()=>document.title='ready')</script></body></html>

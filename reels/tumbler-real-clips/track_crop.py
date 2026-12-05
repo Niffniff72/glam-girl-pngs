@@ -1,14 +1,16 @@
 """Crop a landscape phone clip to 9:16, following the pink/teal tumbler.
-usage: python3 track_crop.py IN.mov OUT.mp4"""
+usage: python3 track_crop.py IN.mov OUT.mp4 [START_SEC END_SEC]"""
 import subprocess, sys, numpy as np
 src, out = sys.argv[1], sys.argv[2]
+SS = sys.argv[3] if len(sys.argv)>3 else "0"
+TO = sys.argv[4] if len(sys.argv)>4 else "9999"
 info = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',src],capture_output=True,text=True).stdout.strip().splitlines()[0].split(',')
 W,H = [int(v) for v in info if v.strip().isdigit()][:2]
 # probe actual decoded size (after autorotate)
 dec = subprocess.run(['ffmpeg','-v','error','-i',src,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
 if len(dec)!=W*H*3: W,H=H,W
 cw = int(round(H*9/16/2)*2)
-p = subprocess.Popen(['ffmpeg','-v','error','-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+p = subprocess.Popen(['ffmpeg','-v','error','-ss',SS,'-to',TO,'-i',src,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 frames=[]; centers=[]
 while True:
     b=p.stdout.read(W*H*3)
