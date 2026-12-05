@@ -32,6 +32,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
       const p = url.pathname.replace(/^\/v[\d.]+\//, '');
       if (p === 'me') return json({ user_id: ACCOUNT, username: 'glamgirlpngs' });
       if (p === ACCOUNT && method === 'GET') return json({ id: ACCOUNT, username: 'glamgirlpngs' });
+      if (p === `${ACCOUNT}/messages` && body?.recipient?.comment_id === 'taken') return json({ error: { message: 'already replied' } }, 400);
       if (p === `${ACCOUNT}/messages`) return json({ recipient_id: 'x', message_id: 'm' });
       if (p.endsWith('/replies')) return json({ id: 'reply1' });
       if (p === `${ACCOUNT}/media`) return json({ data: [{ id: 'media9' }] });
@@ -234,6 +235,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     const now = new Date().toISOString();
     following.set(U, true);
     syncComments = [
+      { id: 'taken', text: 'DMTEST', timestamp: now, from: { id: U, username: 'tester' } }, // ManyChat got here first
       { id: 's1', text: 'DMTEST', timestamp: now, from: { id: U, username: 'tester' } },
       { id: 's2', text: 'GLAM', timestamp: now, from: { id: 'igsid-901', username: 'customer' } }, // ManyChat's — skip
       { id: 's3', text: 'DMTEST', timestamp: '2020-01-01T00:00:00+0000', from: { id: 'igsid-902' } }, // too old
@@ -246,8 +248,9 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
 
     let res = await sync();
     assert.equal(res.status, 200);
-    assert.match(await res.text(), /Found 1 DMTEST comment/);
-    assert.deepEqual(dms().map((d) => d.body.recipient), [{ comment_id: 's1' }]);
+    assert.match(await res.text(), /Found 2 DMTEST comment/);
+    assert.deepEqual(dms().filter((d) => !d.url.includes('x')).map((d) => d.body.recipient).at(-1), { comment_id: 's1' });
+    assert.ok(!calls.some((c) => c.path.endsWith('/taken/replies')), 'no public reply when the DM failed');
     assert.ok(calls.some((c) => c.path.endsWith('/s1/replies')));
     assert.ok(!calls.some((c) => c.path.includes('s2')), 'never touches non-test comments');
 
