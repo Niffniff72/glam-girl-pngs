@@ -38,6 +38,7 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
       if (p === `${ACCOUNT}/media`) return json({ data: [{ id: 'media9' }] });
       if (p === 'media9/comments') return json({ data: syncComments });
       if (p === 'me/accounts') return json({ data: [{ id: 'page1', name: 'Page', access_token: 'EAApageTOKEN', instagram_business_account: { id: ACCOUNT } }] });
+      if (p === `${ACCOUNT}/conversations`) return json({ error: { message: 'use the page' } }, 400);
       if (p === 'page1/conversations') return json({ data: [{ messages: { data: syncMessages } }] });
       if (method === 'GET') return json({ username: 'someone', is_user_follow_business: following.get(p) ?? false });
     }
