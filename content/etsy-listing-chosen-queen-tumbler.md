@@ -44,6 +44,7 @@ You may print and sell finished products made with this design (like pressed tum
 • Print on sublimation paper with sublimation ink, MIRRORED
 • Print at 100% / actual size (not "fit to page")
 • Tumbler sizes vary by brand, so wrap a plain-paper test print first
+• Trim off ALL the white paper edges, cutting just a hair inside the design line. Don't fold extra paper over, because that can cause ghosting or blurry edges.
 • Colors may vary slightly by printer and screen
 
 Don't have a sublimation printer? Grab the ready-to-press transfer version in my shop! 💖
@@ -86,6 +87,7 @@ She's RESTORED. She's CHOSEN. She's COVERED. A glam Black queen with a gold-word
 • Colors look dull on the paper. That's normal! They brighten when pressed.
 
 🔥 HOW TO PRESS
+• Trim off ALL the white paper edges, cutting just a hair inside the design line. Don't fold extra paper over the top or bottom, because that can cause ghosting or blurry edges.
 • Wrap the transfer tightly around your tumbler, ink side against the tumbler, and secure it with heat-resistant tape
 • Press with a tumbler press, convection oven or shrink wrap, using your blank's recommended time and temperature
 • Peel while warm and let it cool
