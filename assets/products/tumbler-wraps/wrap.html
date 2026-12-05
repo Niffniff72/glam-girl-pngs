@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset=utf-8>
+<link rel=stylesheet href="../../../reels/faith-pick-your-word/bubble.css">
+<style>
+@font-face{font-family:Chewy;src:url(../../../reels/faith-pick-your-word/fonts/chewy-latin-400-normal.woff2)}
+html,body{margin:0;width:2790px;height:2460px;overflow:hidden}
+#c{position:relative;width:2790px;height:2460px;background:url(pink-black-gold-marble-20oz.png) 0 0/100% 100%}
+#glow{position:absolute;left:345px;top:150px;width:2100px;height:2100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,220,130,.9) 0%,rgba(246,190,80,.6) 30%,rgba(235,150,70,.25) 47%,rgba(230,120,120,0) 64%)}
+#q{position:absolute;filter:drop-shadow(0 20px 40px rgba(40,0,15,.55))}
+.bw.arc{position:absolute;inset:0;padding:0;display:block}
+.bw.arc .row{position:absolute;inset:0;left:0;top:0;display:block}
+.bw.arc .L{position:absolute;margin:0;line-height:1}
+.pinkG{--c1:#ffb0d6;--c2:#ff4fa6;--c3:#d81b78;--rim:#ffd970}
+.tealG{--c1:#a6f7ef;--c2:#22cbc4;--c3:#0c9696;--rim:#ffd970}
+</style></head><body><div id=c><div id=glow></div><img id=q src="../../../reels/faith-pick-your-word/chosen-queen.png"><div id=words></div></div>
+<script src=arc.js></script>
+<script>
+// queen: height H, centered; afro center in source ~ (512,440), radius ~490
+const H=+(new URLSearchParams(location.search).get('h')||1980), k=H/1536, qw=1024*k;
+const qx=(2790-qw)/2, qy=2460-H+180;
+Object.assign(q.style,{left:qx+'px',top:qy+'px',width:qw+'px',height:H+'px'});
+const cx=1395, cy=qy+445*k, afroR=495*k;
+const fs=330, R=afroR+80+fs*.5;
+glow.style.left=(cx-1050)+'px';glow.style.top=(cy-1050)+'px';
+document.fonts.ready.then(()=>{
+  bubbleArc(words,'RESTORED','pinkG',fs,cx,cy,R,180,3);
+  bubbleArc(words,'CHOSEN','tealG',fs,cx,cy,R,270,11);
+  bubbleArc(words,'COVERED','pinkG',fs,cx,cy,R,0,5);
+  document.title='ready '+JSON.stringify({cy:Math.round(cy),R:Math.round(R),top:Math.round(cy-R-fs*.55),left:Math.round(cx-R-fs*.55)});
+});
+</script></body></html>
