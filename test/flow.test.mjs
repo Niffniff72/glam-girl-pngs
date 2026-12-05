@@ -14,6 +14,8 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
   const calls = [];
   const following = new Map();
   let brevoShouldFail = false;
+  let syncComments = [];
+  let syncMessages = [];
   let mod, pool;
 
   // ---- Mock Instagram + Brevo ------------------------------------------------
@@ -32,6 +34,10 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
       if (p === ACCOUNT && method === 'GET') return json({ id: ACCOUNT, username: 'glamgirlpngs' });
       if (p === `${ACCOUNT}/messages`) return json({ recipient_id: 'x', message_id: 'm' });
       if (p.endsWith('/replies')) return json({ id: 'reply1' });
+      if (p === `${ACCOUNT}/media`) return json({ data: [{ id: 'media9' }] });
+      if (p === 'media9/comments') return json({ data: syncComments });
+      if (p === 'me/accounts') return json({ data: [{ id: 'page1', name: 'Page', access_token: 'EAApageTOKEN', instagram_business_account: { id: ACCOUNT } }] });
+      if (p === 'page1/conversations') return json({ data: [{ messages: { data: syncMessages } }] });
       if (method === 'GET') return json({ username: 'someone', is_user_follow_business: following.get(p) ?? false });
     }
     if (url.host === 'api.brevo.com') {
@@ -220,6 +226,51 @@ describe('comment-to-DM flow', { skip: !DB && 'set TEST_DATABASE_URL to run' }, 
     const payload = dms()[0].body.message.attachment.payload.buttons[0].payload;
     calls.length = 0;
     await post(tap('igsid-intruder', payload));
+    assert.equal(dms().length, 0);
+  });
+
+  test('Check now (?sync): answers DMTEST comments and DM replies read from Instagram, only once', async () => {
+    const U = 'igsid-900';
+    const now = new Date().toISOString();
+    following.set(U, true);
+    syncComments = [
+      { id: 's1', text: 'DMTEST', timestamp: now, from: { id: U, username: 'tester' } },
+      { id: 's2', text: 'GLAM', timestamp: now, from: { id: 'igsid-901', username: 'customer' } }, // ManyChat's — skip
+      { id: 's3', text: 'DMTEST', timestamp: '2020-01-01T00:00:00+0000', from: { id: 'igsid-902' } }, // too old
+    ];
+    syncMessages = [];
+    const sync = (token = 'verify-me-please') => mod.webhook.GET(new Request(`https://s/api/instagram/webhook?sync=${token}`));
+
+    assert.equal((await sync('wrong')).status, 403);
+    assert.equal(calls.length, 0);
+
+    let res = await sync();
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /Found 1 DMTEST comment/);
+    assert.deepEqual(dms().map((d) => d.body.recipient), [{ comment_id: 's1' }]);
+    assert.ok(calls.some((c) => c.path.endsWith('/s1/replies')));
+    assert.ok(!calls.some((c) => c.path.includes('s2')), 'never touches non-test comments');
+
+    // Tap shows up as a DM with the button's words → follows → asks for email
+    calls.length = 0;
+    syncMessages = [
+      { id: 'mA', message: 'Send me the link', from: { id: U }, created_time: now },
+      { id: 'mB', message: 'Heyyy gorgeous!', from: { id: ACCOUNT }, created_time: now }, // our own
+    ];
+    await sync();
+    assert.equal(dms().length, 1);
+    assert.match(dms()[0].body.message.text, /drop your best email/);
+
+    // Email typed → link delivered; running again sends nothing new
+    calls.length = 0;
+    syncMessages.push({ id: 'mC', message: 'me@test.com', from: { id: U }, created_time: new Date(Date.now() + 1000).toISOString() });
+    await sync();
+    assert.equal(dms().length, 1);
+    assert.match(dms()[0].body.message.attachment.payload.buttons[0].url, /\/go\//);
+    assert.equal((await lead(U, 'DMTEST')).status, 'delivered');
+
+    calls.length = 0;
+    await sync();
     assert.equal(dms().length, 0);
   });
 
