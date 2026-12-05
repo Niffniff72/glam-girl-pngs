@@ -8,6 +8,7 @@ import { safeEqual, verifySignature } from '../../lib/crypto.js';
 import { processWebhook } from '../../lib/engine.js';
 import { env } from '../../lib/env.js';
 import { subscribeAccount } from '../../lib/instagram.js';
+import { syncRecent } from '../../lib/sync.js';
 import { log, redact } from '../../lib/log.js';
 
 export async function GET(request) {
@@ -33,6 +34,24 @@ export async function GET(request) {
         status: 502,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       });
+    }
+  }
+
+  // "Check now": /api/instagram/webhook?sync=<your IG_VERIFY_TOKEN>
+  // Pulls recent DMTEST comments + DM replies while Meta's webhooks are on hold.
+  if (params.has('sync')) {
+    if (!safeEqual(params.get('sync') ?? '', env('IG_VERIFY_TOKEN'))) {
+      return new Response('Forbidden', { status: 403 });
+    }
+    const text = (body, status = 200) =>
+      new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    try {
+      const r = await syncRecent();
+      const dmNote = r.messagesError ? ` (couldn't read DMs: ${redact(r.messagesError)})` : '';
+      return text(`Checked! 🩷 Found ${r.comments} DMTEST comment(s) and ${r.messages} recent DM(s)${dmNote}. Anything new was answered.`);
+    } catch (err) {
+      log.error('sync.failed', err);
+      return text(`Couldn't check right now. Meta said: ${redact(err.message)}`, 502);
     }
   }
 
@@ -62,6 +81,14 @@ export async function POST(request) {
   } catch {
     return new Response('Bad JSON', { status: 400 });
   }
+
+  log.info('webhook.received', {
+    entries: payload?.entry?.length ?? 0,
+    fields: [...new Set((payload?.entry ?? []).flatMap((e) => [
+      ...(e.changes ?? []).map((c) => c.field),
+      ...((e.messaging ?? []).length ? ['messaging'] : []),
+    ]))].join(','),
+  });
 
   try {
     await processWebhook(payload);
