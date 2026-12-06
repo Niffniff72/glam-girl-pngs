@@ -116,7 +116,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0d}
   <div id="flash"></div>
 </div>
 <script>
-const IG = location.hash === '#ig';
+const IG = location.hash === '#ig', TT = location.hash === '#tt';
 const P = '../../assets/products/';
 const DESIGNS = [
   { img: P + 'boss-moves-only/boss-moves-only-20oz-tumbler-2790x2460.png', name: 'Boss Moves Only', em: '💅' },
@@ -245,9 +245,9 @@ function render(t) {
   show($('logo'), e, `scale(${0.7 + 0.3 * back(e)})`);
   $('logo').style.backgroundPosition = `${100 - 60 * seg(t, END, DUR)}% 0`;
   show($('sub'), seg(t, END + 0.3, END + 0.6));
-  $('ctaTxt').textContent = IG ? 'Comment TUMBLER' : 'Shop on my channel';
+  $('ctaTxt').textContent = IG ? 'Comment TUMBLER' : TT ? 'Shop the link in my bio' : 'Shop on my channel';
   $('ctaEm').textContent = IG ? '💌' : '🛍️';
-  $('ctaSub').textContent = IG ? "& I'll DM you the link" : 'link in my channel bio';
+  $('ctaSub').textContent = IG ? "& I'll DM you the link" : TT ? 'instant download 💜' : 'link in my channel bio';
   const c = seg(t, END + 0.6, END + 0.95);
   show($('cta'), c, `translateX(-50%) scale(${back(c) * (1 + 0.04 * Math.sin(t * 8))})`);
   show($('ctaSub'), seg(t, END + 0.9, END + 1.2));
