@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-cream text-plum antialiased; }
+  body { @apply font-sans; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-plum bg-glam px-7 py-4
+      text-lg font-bold text-white shadow-retro transition
+      hover:-translate-y-0.5 hover:bg-glam-dark active:translate-x-1 active:translate-y-1 active:shadow-none
+      disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+  .btn-ghost { @apply text-sm font-semibold text-plum/70 underline underline-offset-4 hover:text-plum; }
+  .card { @apply rounded-3xl border-2 border-plum bg-white p-6 shadow-retro sm:p-8; }
+  .input {
+    @apply w-full rounded-2xl border-2 border-plum bg-white px-4 py-3.5 text-base outline-none
+      placeholder:text-plum/40 focus:border-glam focus:ring-4 focus:ring-glam/20;
+  }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-glam; }
+  .wrap { @apply mx-auto w-full max-w-5xl px-4 sm:px-6; }
+}
+
+.sunburst {
+  background: repeating-conic-gradient(from 0deg at 50% 100%, #ffd9e6 0deg 9deg, #fff6ec 9deg 18deg);
+}

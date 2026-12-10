@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env
+.env*.local
+products/*
+!products/README.md
+dist-zips/
+*.tsbuildinfo
