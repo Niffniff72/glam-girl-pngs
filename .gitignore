@@ -5,3 +5,4 @@ node_modules/
 .vercel/
 .carousel-work/i-celebrate-me-carousel.html
 dist/
+__pycache__/
