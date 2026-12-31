@@ -36,6 +36,7 @@ button:disabled{opacity:.6;cursor:wait}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .get button{width:100%;margin-bottom:8px}
 .get .main{background:#e8b64b;border-color:#e8b64b;color:#1d1204;min-height:54px;font-size:16px}
+.tip{font-size:14px;margin:10px 0 0;color:#e2d5dd}
 #status{font-size:14px;margin:4px 0 0;color:#e2d5dd}
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding-top:0;gap:16px}
 .stage{top:0;z-index:1;margin:0 calc(-1*max(4vw,16px));border-radius:0 0 18px 18px;padding:8px 12px}

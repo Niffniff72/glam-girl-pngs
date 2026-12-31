@@ -308,7 +308,16 @@ function back() {
   const k = sheet(2, 2), c = k.getContext('2d'), W = k.width;
   c.fillStyle = '#fffaf2'; c.fill(circle(W / 2, W / 2, W / 2)); goldLine(c, circle(W / 2, W / 2, W / 2 - 12), 6);
   c.fillStyle = '#1d0f0a'; c.textAlign = 'center';
-  const line = (t, y, px, w, face = 'Montserrat', wt = 700) => { c.font = `${wt} ${px}px "${face}"`; const m = c.measureText(t).width; if (m > w) c.font = `${wt} ${px * w / m}px "${face}"`; c.fillText(t, W / 2, y); };
+  // Center whatever is filled in, so blank fields do not leave a gap at the bottom
+  const noteRows = [];
+  if (S.allergens.trim()) {
+    c.font = '700 19px Montserrat'; noteRows.push('');
+    for (const w of S.allergens.trim().split(/\s+/)) { const r = noteRows.length - 1, t = (noteRows[r] + ' ' + w).trim(); if (noteRows[r] && r < 2 && c.measureText(t).width > [410, 350, 270][r]) noteRows.push(w); else noteRows[r] = t; }
+  }
+  const topY = S.biz.trim() ? 52 : 100, endY = noteRows.length ? 458 + noteRows.length * 25 : S.weight.trim() ? 450 : S.scent.trim() || S.kind.trim() ? 418 : 370;
+  const shift = Math.max(0, W / 2 - (topY + endY) / 2), room = y => 2 * Math.sqrt(Math.max(0, 276 ** 2 - (Math.abs(y + shift - W / 2) + 6) ** 2));
+  c.translate(0, shift);
+  const line = (t, y, px, max, face = 'Montserrat', wt = 700) => { c.font = `${wt} ${px}px "${face}"`; const w = Math.min(max, room(y)), m = c.measureText(t).width; if (m > w) c.font = `${wt} ${px * w / m}px "${face}"`; c.fillText(t, W / 2, y); };
   if (S.biz.trim()) line(S.biz.trim(), 82, 40, 270, 'Playfair Display');
   // Warning triangle and heading
   c.font = '700 44px Montserrat'; const ww = c.measureText('WARNING').width, x0 = W / 2 - (ww + 56) / 2;
@@ -321,12 +330,7 @@ function back() {
   const info = [S.scent, S.kind].map(t => t.trim()).filter(Boolean).join(' \u00b7 ');
   if (info) line(info, 414, 23, 490);
   if (S.weight.trim()) line(S.weight.trim(), 446, 24, 440);
-  if (S.allergens.trim()) {
-    const words = S.allergens.trim().split(/\s+/), rows = ['', '', '']; let r = 0;
-    c.font = '700 19px Montserrat';
-    for (const w of words) { const t = (rows[r] + ' ' + w).trim(); if (rows[r] && r < 2 && c.measureText(t).width > [410, 350, 270][r]) rows[++r] = w; else rows[r] = t; }
-    rows.forEach((t, i) => t && line(t, 478 + i * 25, 19, [410, 350, 270][i]));
-  }
+  noteRows.forEach((t, i) => line(t, 478 + i * 25, 19, [410, 350, 270][i]));
   return k;
 }
 
@@ -441,6 +445,8 @@ function sync() {
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', S[b.dataset.set] === b.dataset.v));
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', S.view === b.dataset.view));
   for (const k in COLORS) $('color-' + k).hidden = !STYLES[S.style].colors.includes(k);
+  const z = SIZES[S.size];
+  $('fit').textContent = S.size === 'tag' ? 'Ties on with ribbon, so it works with any jar.' : `Measure the flat part of your jar first. This label needs at least ${z.h + .5} inches from top to bottom, which leaves about 1/4 inch above and below.`;
   $('smallWrap').hidden = !SIZES[S.size].panel;     // on the round and fancy labels that spot holds the scent
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   draw();
