@@ -51,11 +51,13 @@ def run(item):
 for r in ThreadPoolExecutor(4).map(run, RIBBON.items()):
     print(*r)
 
+SCRAPS = {'sweet-as-honey': (788, 350, 828, 398)}   # leftover squiggles by the honey dipper
 # Wordless versions, for labels with the customer's own wording: drop loose specks and save.
-for name, out in {'so-loved': 'so-loved-girl', 'sweet-soul': 'sweet-soul-girl'}.items():
+for name, out in {'so-loved': 'so-loved-girl', 'sweet-soul': 'sweet-soul-girl', 'sweet-as-honey': 'sweet-as-honey-girl'}.items():
     px = np.array(Image.open(HERE / 'stickers' / f'{name}-no-words.png').convert('RGBA'))
-    n, lab, st, _ = cv2.connectedComponentsWithStats((px[..., 3] > 12).astype(np.uint8))
-    keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 45])
+    n, lab, st, mid = cv2.connectedComponentsWithStats((px[..., 3] > 12).astype(np.uint8))
+    l, t, rt, b = SCRAPS.get(name, (0, 0, 0, 0))
+    keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 45 and not (l < mid[i][0] < rt and t < mid[i][1] < b)])
     print(out, px.shape, 'clear', round(float((px[..., 3] < 12).mean()), 2), 'removed', n - 1 - len(np.unique(lab[keep])), 'specks')
     px[..., 3] = np.where(keep, px[..., 3], 0)
     px[px[..., 3] == 0] = 0

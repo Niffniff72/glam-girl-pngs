@@ -23,7 +23,7 @@ const STYLES = {                                     // font: the lettering each
   // `own`: words already in the art. `ribbon`: x, y, width, height, and how much the ribbon bows.
   loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 896, plain: ['so-loved-girl', 262, 2, 1076], textTop: 1082, ribbon: [532, 1388, 588, 92, 24] },
   soul: { name: 'Sweet Soul', art: 'sweet-soul', own: 'Sweet Soul', banner: 'Made With Love', top: 968, plain: ['sweet-soul-girl', 128, 20, 1344], tuck: true, ribbon: [550, 1405, 524, 88, 20] },
-  honey: { name: 'Sweet as Honey', art: 'sweet-as-honey', own: 'Sweet as Honey', banner: 'Covered by Grace', top: 870, ribbon: [546, 1370, 546, 92, 24] },
+  honey: { name: 'Sweet as Honey', art: 'sweet-as-honey', own: 'Sweet as Honey', banner: 'Covered by Grace', top: 824, plain: ['sweet-as-honey-girl', 262, 4, 1090], textTop: 1066, ribbon: [546, 1370, 546, 92, 24] },
   berry: { name: 'Berry Blessed', art: 'berry-blessed', own: 'Berry Blessed', banner: 'Favored & Flourishing', top: 790, ribbon: [500, 1352, 640, 100, 30] },
 };
 for (const k in STYLES) if (STYLES[k].art) Object.assign(STYLES[k], { font: 'Lobster', tone: 'Sweet', words: ['', STYLES[k].own, STYLES[k].banner], colors: ['softpink', 'ivory', 'black'] });
