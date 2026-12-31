@@ -17,8 +17,9 @@ const STYLES = {                                     // font: the lettering each
   roses: { name: 'Bow & roses', font: 'Playball', tone: 'Romantic', idea: 0, colors: ['chocolate', 'hotpink', 'blush'] },
   bear: { name: 'Sassy bear', font: 'Cinzel Decorative', tone: 'Funny', idea: 0, colors: ['black', 'softpink', 'ivory'] },
   // Sticker designs keep their own lettering until the big words change; then a plaque covers it from y = `top` down.
+  // `plain`: a version of the art with no words, used behind the plaque: file, x, y, size.
   // `own`: words already in the art. `ribbon`: x, y, width, height, and how much the ribbon bows.
-  loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 990, ribbon: [532, 1388, 588, 92, 24] },
+  loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 1035, plain: ['so-loved-girl', 188, 0, 1224], ribbon: [532, 1388, 588, 92, 24] },
   soul: { name: 'Sweet Soul', art: 'sweet-soul', own: 'Sweet Soul', banner: 'Made With Love', top: 915, ribbon: [550, 1405, 524, 88, 20] },
   honey: { name: 'Sweet as Honey', art: 'sweet-as-honey', own: 'Sweet as Honey', banner: 'Covered by Grace', top: 870, ribbon: [546, 1370, 546, 92, 24] },
   berry: { name: 'Berry Blessed', art: 'berry-blessed', own: 'Berry Blessed', banner: 'Favored & Flourishing', top: 790, ribbon: [500, 1352, 640, 100, 30] },
@@ -297,7 +298,7 @@ function drawSticker(c, img, x, y, side, panel) {
   const fill = (p, a, b, w) => { const g = d.createLinearGradient(0, a, 0, b); g.addColorStop(0, hi); g.addColorStop(1, lo); d.fillStyle = g; d.fill(p); goldLine(d, p, w); };
   const two = S.scent.trim() && S.weight.trim(), tab = panel ? S.small.trim() : S.scent.trim() || S.weight.trim();
   if (tab) fill(rounded(390, 1440, 820, 212, 60), 1440, 1652, 9);
-  if (own) d.drawImage(img, 0, 0, 1600, 1600); else d.drawImage(img, 0, 0, 1600, 1490, 0, 0, 1600, 1490);   // the plaque hides the old words and ribbon
+  if (own) d.drawImage(img, 0, 0, 1600, 1600); else if (o.plain) d.drawImage(img, ...o.plain.slice(1), o.plain[3]); else d.drawImage(img, 0, 0, 1600, 1490, 0, 0, 1600, 1490);   // the plaque hides the old words and ribbon
   if (own) {
     const [rx, ry, rw, rh, arc] = o.ribbon;
     fitText(d, S.banner, { x: rx, y: ry, w: rw, h: rh - arc * .7, font: /Cinzel|Lobster/.test(S.font) ? 'Playball' : S.font, weight: S.font === 'Playfair Display' ? 700 : 400, max: 92, look: 'ink', arc });
@@ -314,7 +315,7 @@ function drawSticker(c, img, x, y, side, panel) {
     if (panel) t(S.small, 1564, 50, 'Cinzel', 56, .04);
     else { t(S.scent, two ? 1540 : 1560, two ? 44 : 52, 'Cinzel', 54, .04); t(S.weight, S.scent.trim() ? 1594 : 1568, 36, 'Montserrat', 40); }
   }
-  const e = document.createElement('canvas'); e.width = e.height = N; const q = e.getContext('2d'), r = 22 * f;
+  const e = document.createElement('canvas'); e.width = e.height = N; const q = e.getContext('2d'), r = (own ? 22 : 29) * f;
   for (let i = 0; i < 32; i++) q.drawImage(k, r * Math.cos(i * Math.PI / 16), r * Math.sin(i * Math.PI / 16));
   q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, N, N); q.globalCompositeOperation = 'source-over'; q.drawImage(k, 0, 0);
   c.save(); if (S.size !== 'fancy') { c.shadowColor = 'rgba(80,10,45,.35)'; c.shadowBlur = 12; c.shadowOffsetY = 4; } c.drawImage(e, x, y, side, side); c.restore();
@@ -331,7 +332,7 @@ const circle = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); retu
 const sheet = (w, h) => { const k = document.createElement('canvas'); k.width = Math.round(w * DPI); k.height = Math.round(h * DPI); return k; };
 
 async function front() {
-  const z = SIZES[S.size], isBear = S.style === 'bear', sticker = STYLES[S.style].art, img = await loadArt(sticker ? sticker : isBear ? 'bear' : 'sweeter-' + S.color), swoosh = isBear && await loadArt('bear-swoosh'), k = sheet(z.w, z.h), c = k.getContext('2d'), W = k.width, H = k.height;
+  const z = SIZES[S.size], isBear = S.style === 'bear', sticker = STYLES[S.style].plain && !isOwn() ? STYLES[S.style].plain[0] : STYLES[S.style].art, img = await loadArt(sticker ? sticker : isBear ? 'bear' : 'sweeter-' + S.color), swoosh = isBear && await loadArt('bear-swoosh'), k = sheet(z.w, z.h), c = k.getContext('2d'), W = k.width, H = k.height;
   smallest = 99; original = S.style === 'roses' && isOriginal() ? await loadArt('word-sweeter') : null;
   flatInk = COLORS[S.color].text || '#f3cd84';
   const place = (x, y, side, panel, frame) => sticker ? drawSticker(c, img, x, y, side, panel) : isBear ? drawBear(c, img, swoosh, x, y, side, panel, frame) : drawArt(c, img, x, y, side, panel);

@@ -50,3 +50,13 @@ def run(item):
 
 for r in ThreadPoolExecutor(4).map(run, RIBBON.items()):
     print(*r)
+
+# So Loved without any words: drop loose specks and save it for labels with the customer's own wording.
+px = np.array(Image.open(HERE / 'stickers' / 'so-loved-no-words.png').convert('RGBA'))
+n, lab, st, _ = cv2.connectedComponentsWithStats((px[..., 3] > 12).astype(np.uint8))
+keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 45])
+print('so-loved-girl: removed', n - 1 - len(np.unique(lab[keep])), 'specks')
+px[..., 3] = np.where(keep, px[..., 3], 0)
+px[px[..., 3] == 0] = 0
+Image.fromarray(px).save(OUT / 'so-loved-girl.webp', quality=93, method=5)
+Image.fromarray(px).save(HERE / 'stickers' / 'so-loved-no-words-clean.png', dpi=(300, 300), optimize=True)
