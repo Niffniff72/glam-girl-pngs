@@ -17,9 +17,10 @@ const STYLES = {                                     // font: the lettering each
   roses: { name: 'Bow & roses', font: 'Playball', tone: 'Romantic', idea: 0, colors: ['chocolate', 'hotpink', 'blush'] },
   bear: { name: 'Sassy bear', font: 'Cinzel Decorative', tone: 'Funny', idea: 0, colors: ['black', 'softpink', 'ivory'] },
   // Sticker designs keep their own lettering until the big words change; then a plaque covers it from y = `top` down.
-  // `plain`: a version of the art with no words, used behind the plaque: file, x, y, size.
+  // `plain`: a version of the art with no words, sitting on the plaque with her legs over the front: file, x, y, size.
+  // `textTop`: where the words start, below her shoes.
   // `own`: words already in the art. `ribbon`: x, y, width, height, and how much the ribbon bows.
-  loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 1035, plain: ['so-loved-girl', 188, 0, 1224], ribbon: [532, 1388, 588, 92, 24] },
+  loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 896, plain: ['so-loved-girl', 262, 2, 1076], textTop: 1082, ribbon: [532, 1388, 588, 92, 24] },
   soul: { name: 'Sweet Soul', art: 'sweet-soul', own: 'Sweet Soul', banner: 'Made With Love', top: 915, ribbon: [550, 1405, 524, 88, 20] },
   honey: { name: 'Sweet as Honey', art: 'sweet-as-honey', own: 'Sweet as Honey', banner: 'Covered by Grace', top: 870, ribbon: [546, 1370, 546, 92, 24] },
   berry: { name: 'Berry Blessed', art: 'berry-blessed', own: 'Berry Blessed', banner: 'Favored & Flourishing', top: 790, ribbon: [500, 1352, 640, 100, 30] },
@@ -298,16 +299,17 @@ function drawSticker(c, img, x, y, side, panel) {
   const fill = (p, a, b, w) => { const g = d.createLinearGradient(0, a, 0, b); g.addColorStop(0, hi); g.addColorStop(1, lo); d.fillStyle = g; d.fill(p); goldLine(d, p, w); };
   const two = S.scent.trim() && S.weight.trim(), tab = panel ? S.small.trim() : S.scent.trim() || S.weight.trim();
   if (tab) fill(rounded(390, 1440, 820, 212, 60), 1440, 1652, 9);
-  if (own) d.drawImage(img, 0, 0, 1600, 1600); else if (o.plain) d.drawImage(img, ...o.plain.slice(1), o.plain[3]); else d.drawImage(img, 0, 0, 1600, 1490, 0, 0, 1600, 1490);   // the plaque hides the old words and ribbon
+  if (own) d.drawImage(img, 0, 0, 1600, 1600); else if (!o.plain) d.drawImage(img, 0, 0, 1600, 1490, 0, 0, 1600, 1490);   // the plaque hides the old words and ribbon
   if (own) {
     const [rx, ry, rw, rh, arc] = o.ribbon;
     fitText(d, S.banner, { x: rx, y: ry, w: rw, h: rh - arc * .7, font: /Cinzel|Lobster/.test(S.font) ? 'Playball' : S.font, weight: S.font === 'Playfair Display' ? 700 : 400, max: 92, look: 'ink', arc });
   } else {
-    const T = o.top; fill(rounded(150, T, 1300, 1522 - T, 70), T, 1522, 14);
+    const T = o.top, W0 = o.textTop || T + 45; fill(rounded(150, T, 1300, 1522 - T, 70), T, 1522, 14);
     const p = rounded(172, T + 22, 1256, 1478 - T, 52); goldLine(d, p, 3);
-    const has1 = S.line1.trim(), room = (S.banner.trim() ? 1346 : 1480) - T - 45, h1 = has1 ? Math.min(150, room * .34) : 0;
-    tallText(d, S.line1, { x: 230, y: T + 45, w: 1140, h: h1, font: S.font, weight: weightOf(S.font), max: 190, look: 'bubblegold' });
-    stack(d, S.big, { x: 230, y: T + 45 + h1 + (has1 ? 18 : 0), w: 1140, h: room - h1 - (has1 ? 18 : 0), font: S.font, weight: weightOf(S.font), looks: ['bubblepink'], one: 'bubblepink' });
+    if (o.plain) { d.save(); d.clip(rounded(150, T, 1300, 1522 - T, 70)); d.shadowColor = 'rgba(110,10,60,.45)'; d.shadowBlur = 14 * f; d.shadowOffsetY = 8 * f; d.drawImage(img, ...o.plain.slice(1), o.plain[3]); d.restore(); d.drawImage(img, ...o.plain.slice(1), o.plain[3]); }
+    const has1 = S.line1.trim(), room = (S.banner.trim() ? 1346 : 1480) - W0, h1 = has1 ? Math.min(150, room * .34) : 0;
+    tallText(d, S.line1, { x: 230, y: W0, w: 1140, h: h1, font: S.font, weight: weightOf(S.font), max: 190, look: 'bubblegold' });
+    stack(d, S.big, { x: 230, y: W0 + h1 + (has1 ? 18 : 0), w: 1140, h: room - h1 - (has1 ? 18 : 0), font: S.font, weight: weightOf(S.font), looks: ['bubblepink'], one: 'bubblepink' });
     d.save(); d.translate(173, 0); ribbon(d, 354); d.restore();
   }
   if (tab) {
