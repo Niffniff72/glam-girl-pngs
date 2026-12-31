@@ -1,0 +1,3 @@
+Fonts used by the candle label generator (all allow commercial use and embedding):
+Great Vibes, Lobster, Playfair Display, Cinzel, Montserrat - SIL Open Font License 1.1 (https://openfontlicense.org)
+Yellowtail - Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)

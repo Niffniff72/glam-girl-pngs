@@ -11,6 +11,9 @@ index.html          Homepage (hero, collections, trust section, payment/Pay-in-4
 privacy.html         Privacy Policy
 terms.html            Terms & Conditions
 refund.html           Refund / Delivery Policy
+candle-labels.html   Candle label generator (not linked from the site yet)
+js/label-generator.js  ← tones, phrases, colors, label sizes and safety wording for the generator
+designs/candle-label-generator/   Script that removes the words from the label art
 css/style.css         Brand styles (glossy pink/gold/black, all animations)
 js/main.js             Sparkle field, scroll reveal, nav behavior, opt-in confetti
 content/marketing-kit.md          Confirmation emails, DM scripts, comment-keyword automations

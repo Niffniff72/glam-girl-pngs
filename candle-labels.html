@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Candle label generator</title>
+<meta name="claude:search" content="A candle label maker by Glam Girl PNGs. Pick a tone, type the words, name, scent and weight, choose a color and label size, preview it on a candle jar, then download a print-ready PDF or a 300 DPI transparent PNG. Black, hot pink and gold styling with a bow-and-roses label. Also a personalized Valentine gift label or tag designer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/label-generator.css">
+</head>
+<body>
+<header>
+  <p class="brand">Glam Girl PNGs</p>
+  <h1>Candle label generator</h1>
+</header>
+<main>
+  <section class="stage" aria-label="Preview">
+    <div class="tabs" role="group" aria-label="Preview view">
+      <button type="button" data-view="front">Label</button>
+      <button type="button" data-view="jar">On the jar</button>
+      <button type="button" data-view="back">Safety label</button>
+    </div>
+    <canvas id="preview" width="1200" height="1200" role="img" aria-label="Label preview"></canvas>
+    <p id="note" class="note" role="status"></p>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>Pick your tone</legend>
+      <div class="chips" id="tones"></div>
+      <button type="button" id="another" class="quiet">Show me another idea</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Make it yours</legend>
+      <label for="line1">Top line</label>
+      <input id="line1" maxlength="36">
+      <label for="big">Big words</label>
+      <input id="big" maxlength="36">
+      <label for="banner">Ribbon</label>
+      <input id="banner" maxlength="36" placeholder="Just for Keisha">
+      <div id="smallWrap">
+        <label for="small">Small line</label>
+        <input id="small" maxlength="32">
+      </div>
+      <label for="font">Lettering</label>
+      <select id="font">
+        <option value="Lobster">Bold script</option>
+        <option value="Great Vibes">Elegant script</option>
+        <option value="Yellowtail">Retro script</option>
+        <option value="Playfair Display">Classic</option>
+      </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Candle details</legend>
+      <label for="scent">Scent</label>
+      <input id="scent" maxlength="32">
+      <div class="two">
+        <div><label for="weight">Net weight</label>
+        <input id="weight" maxlength="24"></div>
+        <div><label for="kind">Candle type</label>
+        <input id="kind" maxlength="28"></div>
+      </div>
+      <label for="biz">Business name</label>
+      <input id="biz" maxlength="32" placeholder="Leave blank for a gift">
+      <label for="allergens">Extra safety note</label>
+      <input id="allergens" maxlength="90" placeholder="Scent allergens, if your supplier lists any">
+    </fieldset>
+
+    <fieldset>
+      <legend>Color</legend>
+      <div class="chips" id="colors"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Label size</legend>
+      <div class="chips" id="sizes"></div>
+    </fieldset>
+
+    <fieldset class="get">
+      <legend>Download</legend>
+      <button type="button" id="pdf" class="main">Print sheet (PDF)</button>
+      <button type="button" id="png">Label (PNG)</button>
+      <button type="button" id="backpng">Safety label (PNG)</button>
+      <p id="status" role="status">Print the PDF at 100% or “Actual size” so the labels come out the right size.</p>
+    </fieldset>
+  </form>
+</main>
+<script src="js/label-generator.js"></script>
+</body>
+</html>
