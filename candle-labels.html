@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Candle label generator</title>
-<meta name="claude:search" content="A candle label maker by Glam Girl PNGs. Pick a tone, type the words, name, scent and weight, choose a color and label size, preview it on a candle jar, then download a print-ready PDF or a 300 DPI transparent PNG. Black, hot pink and gold styling with a bow-and-roses label. Also a personalized Valentine gift label or tag designer.">
+<meta name="claude:search" content="A candle label maker by Glam Girl PNGs. Pick a tone, type the words, name, scent and weight, choose a color and label size, preview it on a candle jar, then download a print-ready PDF or a 300 DPI transparent PNG. Two designs, a luxury bow with roses and a sassy bear with leopard lettering, on a black, hot pink and gold page. Also a personalized Valentine gift label or tag designer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/label-generator.css">
@@ -26,6 +26,11 @@
 
   <form id="form" autocomplete="off">
     <fieldset>
+      <legend>Pick your design</legend>
+      <div class="chips" id="styles"></div>
+    </fieldset>
+
+    <fieldset>
       <legend>Pick your tone</legend>
       <div class="chips" id="tones"></div>
       <button type="button" id="another" class="quiet">Show me another idea</button>
@@ -45,10 +50,12 @@
       </div>
       <label for="font">Lettering</label>
       <select id="font">
+        <option value="Playball">Swirly script</option>
         <option value="Lobster">Bold script</option>
         <option value="Great Vibes">Elegant script</option>
         <option value="Yellowtail">Retro script</option>
         <option value="Playfair Display">Classic</option>
+        <option value="Cinzel Decorative">Glam capitals</option>
       </select>
     </fieldset>
 

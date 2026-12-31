@@ -1,3 +1,5 @@
+@font-face{font-family:"Cinzel Decorative";font-weight:900;src:url(../assets/label-generator/fonts/cinzel-decorative.woff2)}
+@font-face{font-family:"Playball";src:url(../assets/label-generator/fonts/playball.woff2)}
 @font-face{font-family:"Great Vibes";src:url(../assets/label-generator/fonts/great-vibes.woff2)}
 @font-face{font-family:"Lobster";src:url(../assets/label-generator/fonts/lobster.woff2)}
 @font-face{font-family:"Yellowtail";src:url(../assets/label-generator/fonts/yellowtail.woff2)}
@@ -28,6 +30,7 @@ button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid #ff8dc7;outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button[aria-pressed=true]{background:#ff8dc7;color:#2b0618;border-color:#ff8dc7}
+[hidden]{display:none!important}
 .chips i{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #e8b64b;margin-right:8px;vertical-align:-3px}
 .quiet{margin-top:8px;background:none;border-color:transparent;color:#ff8dc7;padding:0;text-decoration:underline}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}

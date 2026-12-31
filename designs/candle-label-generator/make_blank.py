@@ -60,6 +60,8 @@ n, lab, st, _ = cv2.connectedComponentsWithStats(ribbon)
 ribbon = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 3000])
 n, lab, stats, _ = cv2.connectedComponentsWithStats(gold.astype(np.uint8), connectivity=4)
 text = np.zeros((H, W), bool)
+top_line = np.zeros((H, W), bool)
+sweeter = np.zeros((H, W), bool)
 for i in range(1, n):
     x, y, w, h, area = stats[i]
     cy, cx = y + h / 2, x + w / 2
@@ -70,7 +72,16 @@ for i in range(1, n):
     speck |= area < 160 and 715 < y < 785 and (150 < x < 185 or 1070 < x < 1100)      # crumbs of the S and r
     if line1 or big or small or speck:
         text |= lab == i
+        top_line |= (lab == i) & line1
+        sweeter |= (lab == i) & (big and not line1 and area > 400)
 text |= gold & S
+# Keep the hand-lettered "Sweeter" as its own see-through layer.
+sweeter = (sweeter | gold & S) & ~grow(top_line, 2)
+n2, lab2, st2, _ = cv2.connectedComponentsWithStats(sweeter.astype(np.uint8))
+sweeter = np.isin(lab2, [i for i in range(1, n2) if st2[i, 4] > 400])
+a = np.clip(cv2.GaussianBlur(grow(sweeter, 1).astype(np.float32), (0, 0), .9), 0, 1) * 255
+Image.fromarray(np.dstack([rgb.astype(np.uint8), a.astype(np.uint8)])).save(OUT / 'word-sweeter.webp', quality=93, method=6, exact=True)
+
 solid = gold & ~text
 keep = grow(solid, 3) & ~(S & text) | grow(solid, 9) & ~grow(text, 11) | grow(ribbon, 2) & ~grow(text, 2)
 near = grow(text, 40)
