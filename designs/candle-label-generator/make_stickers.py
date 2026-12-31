@@ -53,7 +53,7 @@ for r in ThreadPoolExecutor(4).map(run, RIBBON.items()):
 
 SCRAPS = {'sweet-as-honey': (788, 350, 828, 398)}   # leftover squiggles by the honey dipper
 # Wordless versions, for labels with the customer's own wording: drop loose specks and save.
-for name, out in {'so-loved': 'so-loved-girl', 'sweet-soul': 'sweet-soul-girl', 'sweet-as-honey': 'sweet-as-honey-girl'}.items():
+for name, out in {'so-loved': 'so-loved-girl', 'sweet-soul': 'sweet-soul-girl', 'sweet-as-honey': 'sweet-as-honey-girl', 'berry-blessed': 'berry-blessed-girl'}.items():
     px = np.array(Image.open(HERE / 'stickers' / f'{name}-no-words.png').convert('RGBA'))
     n, lab, st, mid = cv2.connectedComponentsWithStats((px[..., 3] > 12).astype(np.uint8))
     l, t, rt, b = SCRAPS.get(name, (0, 0, 0, 0))
