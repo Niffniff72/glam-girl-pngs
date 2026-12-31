@@ -16,7 +16,14 @@ const TONES = {
 const STYLES = {                                     // font: the lettering each design starts with
   roses: { name: 'Bow & roses', font: 'Playball', tone: 'Romantic', idea: 0, colors: ['chocolate', 'hotpink', 'blush'] },
   bear: { name: 'Sassy bear', font: 'Cinzel Decorative', tone: 'Funny', idea: 0, colors: ['black', 'softpink', 'ivory'] },
+  // Sticker designs keep their own lettering until the big words change; then a plaque covers it from y = `top` down.
+  // `own`: words already in the art. `ribbon`: x, y, width, height, and how much the ribbon bows.
+  loved: { name: 'So Loved', art: 'so-loved', own: 'So Loved', banner: 'Chosen & Cherished', top: 990, ribbon: [532, 1388, 588, 92, 24] },
+  soul: { name: 'Sweet Soul', art: 'sweet-soul', own: 'Sweet Soul', banner: 'Made With Love', top: 915, ribbon: [550, 1405, 524, 88, 20] },
+  honey: { name: 'Sweet as Honey', art: 'sweet-as-honey', own: 'Sweet as Honey', banner: 'Covered by Grace', top: 870, ribbon: [546, 1370, 546, 92, 24] },
+  berry: { name: 'Berry Blessed', art: 'berry-blessed', own: 'Berry Blessed', banner: 'Favored & Flourishing', top: 790, ribbon: [500, 1352, 640, 100, 30] },
 };
+for (const k in STYLES) if (STYLES[k].art) Object.assign(STYLES[k], { font: 'Lobster', tone: 'Sweet', words: ['', STYLES[k].own, STYLES[k].banner], colors: ['softpink', 'ivory', 'black'] });
 const COLORS = {
   black: { name: 'Black & hot pink', panel: ['#2c2129', '#0d090c'], dot: '#1a1217', text: '#f3cd84', halo: '#ffd3e4' },
   softpink: { name: 'Soft pink', panel: ['#ffe3ec', '#f7b3cb'], dot: '#f9c3d6', text: '#6b0f3c', halo: '#ffffff' },
@@ -158,6 +165,14 @@ function fitText(c, text, { x, y, w, h, font, weight = 400, max = 400, look, lin
       const cream = look === 'cream', fat = cream && font === 'Playball' ? px * .022 : 0, y0 = arc ? -b.a * best.k : top, y1 = arc ? b.d * best.k : top + (b.a + b.d) * best.k;
       const g = c.createLinearGradient(0, y0, 0, y1); for (const s of cream ? CREAM : GOLD) g.addColorStop(...s);
       const scale = c.getTransform().a;
+      if (look === 'bubblegold' || look === 'bubblepink') {                    // puffy letters with a white edge, like the sticker art
+        const fill = c.createLinearGradient(0, y0, 0, y1); for (const s of look === 'bubblegold' ? GOLD : SHINY) fill.addColorStop(...s);
+        c.save(); c.shadowColor = 'rgba(110,10,60,.45)'; c.shadowBlur = 8 * scale; c.shadowOffsetY = 6 * scale; c.strokeStyle = '#e0468f'; c.lineWidth = px * .2; each((t, a, b) => c.strokeText(t, a, b)); c.restore();
+        c.strokeStyle = '#fff'; c.lineWidth = px * .165; each((t, a, b) => c.strokeText(t, a, b));
+        c.strokeStyle = look === 'bubblegold' ? '#a5651a' : '#c2116a'; c.lineWidth = px * .035; each((t, a, b) => c.strokeText(t, a, b));
+        c.fillStyle = fill; each((t, a, b) => c.fillText(t, a, b));
+        top += (b.a + b.d + best.gap) * best.k; return;
+      }
       if (look === 'pink' || look === 'leopink' || look === 'leotan') {      // chunky gold-rimmed letters for the bear
         const fill = look === 'leopink' ? leopard(c, '#f2348f', '#c3126a', '#2a0716', px) : look === 'leotan' ? leopard(c, '#efb566', '#a9672a', '#2a1307', px) : c.createLinearGradient(0, y0, 0, y1);
         if (look === 'pink') for (const s of SHINY) fill.addColorStop(...s);
@@ -210,7 +225,7 @@ function tallText(c, text, o) {
 const tallest = font => font === 'Cinzel Decorative' ? 1.75 : font === 'Playfair Display' ? 1.4 : 1.15;
 
 /** Stack a phrase in rows that each fill the width, like the original bear lettering. */
-function stack(c, text, { x, y, w, h, font, weight, looks }) {
+function stack(c, text, { x, y, w, h, font, weight, looks, one = 'leotan' }) {
   const words = text.trim().split(/\s+/).filter(Boolean); if (!words.length) return;
   c.font = `${weight} 100px "${font}"`;
   const size = t => { const m = c.measureText(t); return [m.actualBoundingBoxLeft + m.actualBoundingBoxRight, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent]; };
@@ -218,12 +233,12 @@ function stack(c, text, { x, y, w, h, font, weight, looks }) {
   for (let mask = 0; mask < 1 << (words.length - 1); mask++) {
     const rows = [[words[0]]]; for (let i = 1; i < words.length; i++) mask >> (i - 1) & 1 ? rows.push([words[i]]) : rows.at(-1).push(words[i]);
     if (rows.length > 3) continue;
-    const r = rows.map(q => { const t = q.join(' '), [tw, th] = size(t), k = Math.min(w / tw, h * .52 / th); return { t, k, h: Math.min(th * k * tallest(font), h * .52) }; });
+    const r = rows.map(q => { const t = q.join(' '), [tw, th] = size(t), cap = h * (rows.length === 1 && one !== 'leotan' ? 1 : .52), k = Math.min(w / tw, cap / th); return { t, k, h: Math.min(th * k * tallest(font), cap) }; });
     const gap = 24, sum = r.reduce((s, q) => s + q.h, 0) + gap * (r.length - 1), f = Math.min(1, h / sum), score = Math.min(...r.map(q => q.k)) * f;
     if (!best || score > best.score * 1.05) best = { r, gap, sum, f, score };
   }
   let yy = y + (h - best.sum * best.f) / 2;
-  best.r.forEach((q, i) => { tallText(c, q.t, { x, y: yy, w, h: q.h * best.f, font, weight, look: best.r.length === 1 ? 'leotan' : looks[Math.min(i, looks.length - 1)] }); yy += (q.h + best.gap) * best.f; });
+  best.r.forEach((q, i) => { tallText(c, q.t, { x, y: yy, w, h: q.h * best.f, font, weight, look: best.r.length === 1 ? one : looks[Math.min(i, looks.length - 1)] }); yy += (q.h + best.gap) * best.f; });
 }
 const weightOf = f => ({ 'Playfair Display': 700, 'Cinzel Decorative': 900 })[f] || 400;
 
@@ -252,7 +267,16 @@ function drawBear(c, bear, swoosh, x, y, side, panel, frame) {
     fitText(c, S.scent, { x: tx + 8, y: 886, w: tw - 16, h: 46, font: 'Cinzel', weight: 700, max: 48, look: 'flat', track: .04 });
     fitText(c, S.weight, { x: tx + 40, y: both ? 942 : 896, w: tw - 80, h: 32, font: 'Montserrat', weight: 700, max: 32, look: 'flat' });
   }
-  if (S.banner.trim()) {                            // gold ribbon
+  ribbon(c, 0);
+  c.restore();
+}
+
+/** A gold ribbon with the customer's words, moved down by `dy`. */
+function ribbon(c, dy) {
+  if (!S.banner.trim()) return;
+  const f = c.getTransform().a, font = S.font;
+  c.save(); c.translate(0, dy);
+  {
     const L = 210, R = 1044, T = 1010, B = 1128, g = c.createLinearGradient(L, 0, R, 0);
     [[0, '#b9771f'], [.12, '#f0c674'], [.5, '#ffedc0'], [.88, '#f0c674'], [1, '#b9771f']].forEach(s => g.addColorStop(...s));
     const tail = m => { const X = v => m ? 1254 - v : v, p = new Path2D(); p.moveTo(X(270), T + 26); p.lineTo(X(146), T + 26); p.lineTo(X(186), T + 80); p.lineTo(X(146), B + 24); p.lineTo(X(270), B + 24); p.closePath(); return p; };
@@ -260,10 +284,42 @@ function drawBear(c, bear, swoosh, x, y, side, panel, frame) {
     for (const m of [0, 1]) { c.fillStyle = '#c98a30'; c.fill(tail(m)); c.stroke(tail(m)); c.fillStyle = '#6d3c0b'; const X = v => m ? 1254 - v : v, p = new Path2D(); p.moveTo(X(L), B); p.lineTo(X(270), B); p.lineTo(X(270), B + 24); p.closePath(); c.fill(p); }
     const body = new Path2D(`M${L} ${T}H${R}V${B}H${L}Z`); c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 10 * f; c.shadowOffsetY = 4 * f; c.fillStyle = g; c.fill(body); c.restore(); c.stroke(body);
     c.lineWidth = 2; c.strokeStyle = '#a5651a'; c.stroke(new Path2D(`M${L + 8} ${T + 9}H${R - 8}M${L + 8} ${B - 9}H${R - 8}`));
-    fitText(c, S.banner, { x: L + 50, y: T + 17, w: R - L - 100, h: B - T - 34, font: font === 'Cinzel Decorative' ? 'Playball' : font, weight: font === 'Playfair Display' ? 700 : 400, max: 92, look: 'ink' });
+    fitText(c, S.banner, { x: L + 50, y: T + 17, w: R - L - 100, h: B - T - 34, font: font === 'Cinzel Decorative' || STYLES[S.style].art && font === 'Lobster' ? 'Playball' : font, weight: font === 'Playfair Display' ? 700 : 400, max: 92, look: 'ink' });
   }
   c.restore();
 }
+
+/** The sticker designs: original art on a white sticker edge, with a small tab for the scent and weight. */
+function drawSticker(c, img, x, y, side, panel) {
+  const o = STYLES[S.style], [hi, lo] = COLORS[S.color].panel, N = Math.ceil(side), f = N / 1684, own = isOwn();
+  const k = document.createElement('canvas'); k.width = k.height = N;
+  const d = k.getContext('2d'); d.imageSmoothingQuality = 'high'; d.scale(f, f); d.translate(42, -6);
+  const fill = (p, a, b, w) => { const g = d.createLinearGradient(0, a, 0, b); g.addColorStop(0, hi); g.addColorStop(1, lo); d.fillStyle = g; d.fill(p); goldLine(d, p, w); };
+  const two = S.scent.trim() && S.weight.trim(), tab = panel ? S.small.trim() : S.scent.trim() || S.weight.trim();
+  if (tab) fill(rounded(390, 1440, 820, 212, 60), 1440, 1652, 9);
+  if (own) d.drawImage(img, 0, 0, 1600, 1600); else d.drawImage(img, 0, 0, 1600, 1490, 0, 0, 1600, 1490);   // the plaque hides the old words and ribbon
+  if (own) {
+    const [rx, ry, rw, rh, arc] = o.ribbon;
+    fitText(d, S.banner, { x: rx, y: ry, w: rw, h: rh - arc * .7, font: /Cinzel|Lobster/.test(S.font) ? 'Playball' : S.font, weight: S.font === 'Playfair Display' ? 700 : 400, max: 92, look: 'ink', arc });
+  } else {
+    const T = o.top; fill(rounded(150, T, 1300, 1522 - T, 70), T, 1522, 14);
+    const p = rounded(172, T + 22, 1256, 1478 - T, 52); goldLine(d, p, 3);
+    const has1 = S.line1.trim(), room = (S.banner.trim() ? 1346 : 1480) - T - 45, h1 = has1 ? Math.min(150, room * .34) : 0;
+    tallText(d, S.line1, { x: 230, y: T + 45, w: 1140, h: h1, font: S.font, weight: weightOf(S.font), max: 190, look: 'bubblegold' });
+    stack(d, S.big, { x: 230, y: T + 45 + h1 + (has1 ? 18 : 0), w: 1140, h: room - h1 - (has1 ? 18 : 0), font: S.font, weight: weightOf(S.font), looks: ['bubblepink'], one: 'bubblepink' });
+    d.save(); d.translate(173, 0); ribbon(d, 354); d.restore();
+  }
+  if (tab) {
+    const t = (s, yy, h, font, max, track) => fitText(d, s, { x: 460, y: yy, w: 680, h, font, weight: 700, max, look: 'flat', track });
+    if (panel) t(S.small, 1564, 50, 'Cinzel', 56, .04);
+    else { t(S.scent, two ? 1540 : 1560, two ? 44 : 52, 'Cinzel', 54, .04); t(S.weight, S.scent.trim() ? 1594 : 1568, 36, 'Montserrat', 40); }
+  }
+  const e = document.createElement('canvas'); e.width = e.height = N; const q = e.getContext('2d'), r = 22 * f;
+  for (let i = 0; i < 32; i++) q.drawImage(k, r * Math.cos(i * Math.PI / 16), r * Math.sin(i * Math.PI / 16));
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, N, N); q.globalCompositeOperation = 'source-over'; q.drawImage(k, 0, 0);
+  c.save(); if (S.size !== 'fancy') { c.shadowColor = 'rgba(80,10,45,.35)'; c.shadowBlur = 12; c.shadowOffsetY = 4; } c.drawImage(e, x, y, side, side); c.restore();
+}
+const isOwn = () => !S.line1.trim() && S.big.trim().toLowerCase() === (STYLES[S.style].own || '').toLowerCase();
 
 function goldLine(c, path, w) {
   const g = c.createLinearGradient(0, 0, c.canvas.width, c.canvas.height);
@@ -275,10 +331,10 @@ const circle = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); retu
 const sheet = (w, h) => { const k = document.createElement('canvas'); k.width = Math.round(w * DPI); k.height = Math.round(h * DPI); return k; };
 
 async function front() {
-  const z = SIZES[S.size], isBear = S.style === 'bear', img = await loadArt(isBear ? 'bear' : 'sweeter-' + S.color), swoosh = isBear && await loadArt('bear-swoosh'), k = sheet(z.w, z.h), c = k.getContext('2d'), W = k.width, H = k.height;
-  smallest = 99; original = !isBear && isOriginal() ? await loadArt('word-sweeter') : null;
+  const z = SIZES[S.size], isBear = S.style === 'bear', sticker = STYLES[S.style].art, img = await loadArt(sticker ? sticker : isBear ? 'bear' : 'sweeter-' + S.color), swoosh = isBear && await loadArt('bear-swoosh'), k = sheet(z.w, z.h), c = k.getContext('2d'), W = k.width, H = k.height;
+  smallest = 99; original = S.style === 'roses' && isOriginal() ? await loadArt('word-sweeter') : null;
   flatInk = COLORS[S.color].text || '#f3cd84';
-  const place = (x, y, side, panel, frame) => isBear ? drawBear(c, img, swoosh, x, y, side, panel, frame) : drawArt(c, img, x, y, side, panel);
+  const place = (x, y, side, panel, frame) => sticker ? drawSticker(c, img, x, y, side, panel) : isBear ? drawBear(c, img, swoosh, x, y, side, panel, frame) : drawArt(c, img, x, y, side, panel);
   if (S.size === 'fancy') { place(0, 0, W, false, true); return k; }
   const [hi, lo] = COLORS[S.color].panel, g = c.createRadialGradient(W / 2, H * .45, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
   g.addColorStop(0, hi); g.addColorStop(1, lo);
@@ -286,14 +342,14 @@ async function front() {
   c.fillStyle = g; c.fill(body);
   goldLine(c, round ? circle(W / 2, H / 2, W / 2 - 16) : rounded(18, 18, W - 36, H - 36, 32), 9);
   goldLine(c, round ? circle(W / 2, H / 2, W / 2 - 28) : rounded(33, 33, W - 66, H - 66, 22), 2.5);
-  if (round) { const s = W * (isBear ? .79 : .8); place((W - s) / 2, (H - s) / 2, s, false, false); return k; }
+  if (round) { const s = W * (isBear ? .79 : sticker ? .86 : .8); place((W - s) / 2, (H - s) / 2, s, false, false); return k; }
   const [ax, ay, as] = z.art.map(v => v * DPI); place(ax, ay, as, true, false);
   const [x, y, w, h] = z.panel.map(v => v * DPI);
   const rows = [
-    [S.scent, .30, { font: 'Playfair Display', weight: 700, max: 74, look: isBear ? 'flat' : 'gold', lines: 2 }],
+    [S.scent, .30, { font: 'Playfair Display', weight: 700, max: 74, look: isBear || sticker ? 'flat' : 'gold', lines: 2 }],
     [S.kind, .19, { font: 'Montserrat', weight: 700, max: 30, look: 'flat', lines: 2 }],
     [S.weight, .16, { font: 'Montserrat', weight: 700, max: 32, look: 'flat' }],
-    [S.biz, .20, { font: S.font, max: 56, look: isBear ? 'flat' : 'cream', lines: 2, weight: weightOf(S.font) }],
+    [S.biz, .20, { font: S.font, max: 56, look: isBear || sticker ? 'flat' : 'cream', lines: 2, weight: weightOf(S.font) }],
   ].filter(r => r[0].trim());
   const gap = h * .05, used = rows.reduce((s, r) => s + r[1] * h, 0) + gap * (rows.length - 1);
   let yy = y + (h - used) / 2;
@@ -452,9 +508,9 @@ function sync() {
   draw();
 }
 function pickStyle(k) {                             // swap in the design's own wording unless the customer typed their own
-  const all = Object.values(TONES).flat(), o = STYLES[k], mine = !all.some(t => t[0] === S.line1 && t[1] === S.big), ribbon = all.some(t => t[2] === S.banner) ? null : S.banner;
+  const all = [...Object.values(TONES).flat(), ...Object.values(STYLES).map(s => s.words).filter(Boolean)], o = STYLES[k], mine = !all.some(t => t[0] === S.line1 && t[1] === S.big), ribbon = all.some(t => t[2] === S.banner) ? null : S.banner;
   S.style = k; S.font = o.font; S.color = o.colors[0];
-  if (!mine) { S.tone = o.tone; S.idea = o.idea; idea(); if (ribbon !== null) S.banner = ribbon; }
+  if (!mine) { S.tone = o.tone; S.idea = o.idea ?? -1; if (o.words) [S.line1, S.big, S.banner] = o.words; else idea(); if (ribbon !== null) S.banner = ribbon; }
 }
 function idea() { [S.line1, S.big, S.banner] = TONES[S.tone][S.idea % TONES[S.tone].length]; }
 $('form').addEventListener('submit', e => e.preventDefault());
