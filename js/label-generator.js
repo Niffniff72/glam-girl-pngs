@@ -463,7 +463,7 @@ async function pdf(pages) {
   const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; out.push(b); len += b.length; };
   const obj = (n, f) => { at[n] = len; put(`${n} 0 obj\n`); f(); put('\nendobj\n'); };
   put('%PDF-1.4\n%\u00e2\u00e3\n');
-  obj(1, () => put('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>'));
+  obj(1, () => put('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None/Duplex/Simplex>>>>'));
   obj(2, () => put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
   for (const [i, k] of pages.entries()) {
     const n = 3 + i * 3, j = new Uint8Array(await (await blobOf(k, 'image/jpeg', .95)).arrayBuffer()), draw = 'q 612 0 0 792 0 0 cm /I Do Q';
@@ -493,7 +493,7 @@ const button = (id, make) => $(id).addEventListener('click', async () => {
 button('pdf', async () => {
   const z = SIZES[S.size], a = grid(await front(), z.w, z.h), b = grid(back(), 2, 2);
   await save(await pdf([a.k, b.k]), fileName(`${S.size}-print-sheet.pdf`));
-  return `Your PDF has ${a.n} labels on page 1 and ${b.n} safety labels on page 2. Print at 100% or \u201cActual size\u201d.`;
+  return `Your PDF has ${a.n} labels on page 1 and ${b.n} safety labels on page 2. Print at 100% or \u201cActual size\u201d, and turn off two-sided printing.`;
 });
 button('png', async () => { await save(await png(await front()), fileName(`${S.size}-300dpi.png`)); return 'Your label is ready, 300 DPI with a clear background.'; });
 button('backpng', async () => { await save(await png(back()), fileName('safety-label-300dpi.png')); return 'Your safety label is ready, 2" round at 300 DPI.'; });
